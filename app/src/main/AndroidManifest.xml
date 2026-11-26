@@ -81,6 +81,12 @@
         <activity
             android:name=".onboarding.OnboardingActivity"
             android:exported="false" />
+        <activity
+            android:name=".QrCodeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".QrCodeActivity"
+            android:exported="false" />
 
     </application>
 

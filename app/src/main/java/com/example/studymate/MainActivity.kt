@@ -14,6 +14,7 @@ import com.example.studymate.home.HomeFragment
 import com.example.studymate.profile.ProfileFragment
 import com.example.studymate.profile.TugasFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
+
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,6 +24,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+
             val systemBars =
                 insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
@@ -60,6 +62,17 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_profile -> {
                     replaceFragment(ProfileFragment())
                     true
+                }
+
+                // QR Code - Pertemuan 14
+                R.id.nav_qrcode -> {
+                    startActivity(
+                        Intent(
+                            this,
+                            QrCodeActivity::class.java
+                        )
+                    )
+                    false
                 }
 
                 else -> false
