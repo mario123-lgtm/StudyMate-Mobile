@@ -1,6 +1,5 @@
 package com.example.studymate.profile
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,12 +10,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.studymate.DetailTugasActivity
 import com.example.studymate.R
 import com.example.studymate.SupabaseTaskAdapter
-import com.example.studymate.TambahTugasActivity
 import com.example.studymate.data.api.SupabaseApiClient
 import com.example.studymate.data.model.TugasModel
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class TugasFragment : Fragment() {
@@ -44,35 +44,27 @@ class TugasFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         recyclerTugas =
-            view.findViewById(
-                R.id.recyclerTugas
-            )
+            view.findViewById(R.id.recyclerTugas)
 
         recyclerTugas.layoutManager =
-            LinearLayoutManager(
-                requireContext()
-            )
+            LinearLayoutManager(requireContext())
 
         taskAdapter =
             SupabaseTaskAdapter(
                 mutableListOf()
             ) { task ->
 
-                bukaEditTugas(task)
+                bukaDetailTugas(task)
             }
 
-        recyclerTugas.adapter =
-            taskAdapter
-
-        tampilkanTugas()
+        recyclerTugas.adapter = taskAdapter
 
         val swipeCallback =
-            object :
-                ItemTouchHelper.SimpleCallback(
-                    0,
-                    ItemTouchHelper.LEFT or
-                            ItemTouchHelper.RIGHT
-                ) {
+            object : ItemTouchHelper.SimpleCallback(
+                0,
+                ItemTouchHelper.LEFT or
+                        ItemTouchHelper.RIGHT
+            ) {
 
                 override fun onMove(
                     recyclerView: RecyclerView,
@@ -92,32 +84,23 @@ class TugasFragment : Fragment() {
                         viewHolder.bindingAdapterPosition
 
                     if (
-                        position !=
-                        RecyclerView.NO_POSITION
+                        position != RecyclerView.NO_POSITION &&
+                        position in taskAdapter.tasks.indices
                     ) {
 
                         val tugas =
                             taskAdapter.tasks[position]
 
-                        hapusTugas(
-                            tugas,
-                            position
-                        )
+                        hapusTugas(tugas)
                     }
                 }
             }
 
         ItemTouchHelper(
             swipeCallback
-        ).attachToRecyclerView(
-            recyclerTugas
-        )
+        ).attachToRecyclerView(recyclerTugas)
     }
-
-    // =========================
     // READ DATA SUPABASE
-    // =========================
-
     private fun tampilkanTugas() {
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -134,23 +117,18 @@ class TugasFragment : Fragment() {
                 if (response.isSuccessful) {
 
                     val data =
-                        response.body()
-                            ?: emptyList()
+                        response.body() ?: emptyList()
 
                     taskAdapter.tasks.clear()
 
-                    taskAdapter.tasks.addAll(
-                        data
-                    )
+                    taskAdapter.tasks.addAll(data)
 
-                    taskAdapter
-                        .notifyDataSetChanged()
+                    taskAdapter.notifyDataSetChanged()
 
                 } else {
 
                     val error =
-                        response.errorBody()
-                            ?.string()
+                        response.errorBody()?.string()
                             ?: "Tidak ada detail error"
 
                     Toast.makeText(
@@ -160,68 +138,42 @@ class TugasFragment : Fragment() {
                     ).show()
                 }
 
+            } catch (e: CancellationException) {
+
+                throw e
+
             } catch (e: Exception) {
 
-                Toast.makeText(
-                    requireContext(),
-                    "Terjadi kesalahan: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
+                context?.let {
+
+                    Toast.makeText(
+                        it,
+                        "Terjadi kesalahan: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
     }
 
-    // =========================
-    // UPDATE
-    // Klik item untuk edit
-    // =========================
-
-    private fun bukaEditTugas(
+    // BUKA DETAIL TUGAS
+    private fun bukaDetailTugas(
         task: TugasModel
     ) {
 
         val intent =
-            Intent(
+            DetailTugasActivity.buatIntent(
                 requireContext(),
-                TambahTugasActivity::class.java
+                task
             )
-
-        intent.putExtra(
-            "id",
-            task.id
-        )
-
-        intent.putExtra(
-            "judul",
-            task.judul
-        )
-
-        intent.putExtra(
-            "mataKuliah",
-            task.kategori
-        )
-
-        intent.putExtra(
-            "deadline",
-            task.deadline
-        )
-
-        intent.putExtra(
-            "prioritas",
-            task.prioritas
-        )
 
         startActivity(intent)
     }
 
-    // =========================
     // DELETE
     // Swipe kiri / kanan
-    // =========================
-
     private fun hapusTugas(
-        tugas: TugasModel,
-        position: Int
+        tugas: TugasModel
     ) {
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -238,13 +190,19 @@ class TugasFragment : Fragment() {
 
                 if (response.isSuccessful) {
 
-                    taskAdapter.tasks
-                        .removeAt(position)
+                    val position =
+                        taskAdapter.tasks.indexOfFirst {
+                            it.id == tugas.id
+                        }
 
-                    taskAdapter
-                        .notifyItemRemoved(
+                    if (position >= 0) {
+
+                        taskAdapter.tasks.removeAt(position)
+
+                        taskAdapter.notifyItemRemoved(
                             position
                         )
+                    }
 
                     val snackbar =
                         Snackbar.make(
@@ -259,21 +217,16 @@ class TugasFragment : Fragment() {
                                 R.id.bottom_nav_view
                             )
 
-                    snackbar.anchorView =
-                        bottomNav
+                    snackbar.anchorView = bottomNav
 
                     snackbar.show()
 
                 } else {
 
-                    taskAdapter
-                        .notifyItemChanged(
-                            position
-                        )
+                    pulihkanItem(tugas)
 
                     val error =
-                        response.errorBody()
-                            ?.string()
+                        response.errorBody()?.string()
                             ?: "Tidak ada detail error"
 
                     Toast.makeText(
@@ -283,26 +236,47 @@ class TugasFragment : Fragment() {
                     ).show()
                 }
 
+            } catch (e: CancellationException) {
+
+                throw e
+
             } catch (e: Exception) {
 
-                taskAdapter
-                    .notifyItemChanged(
-                        position
-                    )
+                pulihkanItem(tugas)
 
-                Toast.makeText(
-                    requireContext(),
-                    "Terjadi kesalahan: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
+                context?.let {
+
+                    Toast.makeText(
+                        it,
+                        "Terjadi kesalahan: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
     }
+    // PULIHKAN ITEM JIKA GAGAL DIHAPUS
+    private fun pulihkanItem(
+        tugas: TugasModel
+    ) {
+
+        val position =
+            taskAdapter.tasks.indexOfFirst {
+                it.id == tugas.id
+            }
+
+        if (position >= 0) {
+
+            taskAdapter.notifyItemChanged(position)
+        }
+    }
+    // REFRESH DATA
 
     override fun onResume() {
         super.onResume()
 
         if (::taskAdapter.isInitialized) {
+
             tampilkanTugas()
         }
     }

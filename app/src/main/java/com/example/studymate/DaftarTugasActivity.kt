@@ -1,6 +1,6 @@
+
 package com.example.studymate
 
-import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -12,29 +12,22 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.studymate.data.api.SupabaseApiClient
 import com.example.studymate.data.model.TugasModel
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class DaftarTugasActivity : AppCompatActivity() {
 
     private lateinit var recyclerTugas: RecyclerView
+    private lateinit var taskAdapter: SupabaseTaskAdapter
 
-    private lateinit var taskAdapter:
-            SupabaseTaskAdapter
-
-    override fun onCreate(
-        savedInstanceState: Bundle?
-    ) {
+    override fun onCreate(savedInstanceState: Bundle?) {
 
         super.onCreate(savedInstanceState)
 
-        setContentView(
-            R.layout.activity_daftar_tugas
-        )
+        setContentView(R.layout.activity_daftar_tugas)
 
         val toolbar =
-            findViewById<Toolbar>(
-                R.id.toolbar
-            )
+            findViewById<Toolbar>(R.id.toolbar)
 
         setSupportActionBar(toolbar)
 
@@ -42,19 +35,16 @@ class DaftarTugasActivity : AppCompatActivity() {
 
             title = "Daftar Tugas"
 
-            setDisplayHomeAsUpEnabled(
-                true
-            )
+            setDisplayHomeAsUpEnabled(true)
         }
 
         toolbar.setNavigationOnClickListener {
+
             finish()
         }
 
         recyclerTugas =
-            findViewById(
-                R.id.recyclerTugas
-            )
+            findViewById(R.id.recyclerTugas)
 
         recyclerTugas.layoutManager =
             LinearLayoutManager(this)
@@ -64,60 +54,53 @@ class DaftarTugasActivity : AppCompatActivity() {
                 mutableListOf()
             ) { task ->
 
-                bukaEditTugas(task)
+                bukaDetailTugas(task)
             }
 
-        recyclerTugas.adapter =
-            taskAdapter
-
-        tampilkanTugas()
+        recyclerTugas.adapter = taskAdapter
 
         val swipeCallback =
-            object :
-                ItemTouchHelper.SimpleCallback(
-                    0,
-                    ItemTouchHelper.LEFT or
-                            ItemTouchHelper.RIGHT
-                ) {
+            object : ItemTouchHelper.SimpleCallback(
+                0,
+                ItemTouchHelper.LEFT or
+                        ItemTouchHelper.RIGHT
+            ) {
 
                 override fun onMove(
                     recyclerView: RecyclerView,
-                    viewHolder:
-                    RecyclerView.ViewHolder,
-                    target:
-                    RecyclerView.ViewHolder
+                    viewHolder: RecyclerView.ViewHolder,
+                    target: RecyclerView.ViewHolder
                 ): Boolean {
 
                     return false
                 }
 
                 override fun onSwiped(
-                    viewHolder:
-                    RecyclerView.ViewHolder,
+                    viewHolder: RecyclerView.ViewHolder,
                     direction: Int
                 ) {
 
                     val position =
-                        viewHolder
-                            .bindingAdapterPosition
+                        viewHolder.bindingAdapterPosition
 
-                    val tugas =
-                        taskAdapter.tasks[position]
+                    if (
+                        position != RecyclerView.NO_POSITION &&
+                        position in taskAdapter.tasks.indices
+                    ) {
 
-                    hapusTugas(
-                        tugas,
-                        position
-                    )
+                        val tugas =
+                            taskAdapter.tasks[position]
+
+                        hapusTugas(tugas)
+                    }
                 }
             }
 
         ItemTouchHelper(
             swipeCallback
-        ).attachToRecyclerView(
-            recyclerTugas
-        )
+        ).attachToRecyclerView(recyclerTugas)
     }
-
+    // READ DATA SUPABASE
     private fun tampilkanTugas() {
 
         lifecycleScope.launch {
@@ -134,23 +117,18 @@ class DaftarTugasActivity : AppCompatActivity() {
                 if (response.isSuccessful) {
 
                     val data =
-                        response.body()
-                            ?: emptyList()
+                        response.body() ?: emptyList()
 
                     taskAdapter.tasks.clear()
 
-                    taskAdapter.tasks.addAll(
-                        data
-                    )
+                    taskAdapter.tasks.addAll(data)
 
-                    taskAdapter
-                        .notifyDataSetChanged()
+                    taskAdapter.notifyDataSetChanged()
 
                 } else {
 
                     val error =
-                        response.errorBody()
-                            ?.string()
+                        response.errorBody()?.string()
                             ?: "Tidak ada detail error"
 
                     Toast.makeText(
@@ -159,6 +137,10 @@ class DaftarTugasActivity : AppCompatActivity() {
                         Toast.LENGTH_LONG
                     ).show()
                 }
+
+            } catch (e: CancellationException) {
+
+                throw e
 
             } catch (e: Exception) {
 
@@ -170,48 +152,23 @@ class DaftarTugasActivity : AppCompatActivity() {
             }
         }
     }
-
-    private fun bukaEditTugas(
+    // BUKA DETAIL TUGAS
+    private fun bukaDetailTugas(
         task: TugasModel
     ) {
 
         val intent =
-            Intent(
+            DetailTugasActivity.buatIntent(
                 this,
-                TambahTugasActivity::class.java
+                task
             )
-
-        intent.putExtra(
-            "id",
-            task.id
-        )
-
-        intent.putExtra(
-            "judul",
-            task.judul
-        )
-
-        intent.putExtra(
-            "mataKuliah",
-            task.kategori
-        )
-
-        intent.putExtra(
-            "deadline",
-            task.deadline
-        )
-
-        intent.putExtra(
-            "prioritas",
-            task.prioritas
-        )
 
         startActivity(intent)
     }
 
+    // DELETE TUGAS
     private fun hapusTugas(
-        tugas: TugasModel,
-        position: Int
+        tugas: TugasModel
     ) {
 
         lifecycleScope.launch {
@@ -228,13 +185,19 @@ class DaftarTugasActivity : AppCompatActivity() {
 
                 if (response.isSuccessful) {
 
-                    taskAdapter.tasks
-                        .removeAt(position)
+                    val position =
+                        taskAdapter.tasks.indexOfFirst {
+                            it.id == tugas.id
+                        }
 
-                    taskAdapter
-                        .notifyItemRemoved(
+                    if (position >= 0) {
+
+                        taskAdapter.tasks.removeAt(position)
+
+                        taskAdapter.notifyItemRemoved(
                             position
                         )
+                    }
 
                     Snackbar.make(
                         recyclerTugas,
@@ -244,14 +207,10 @@ class DaftarTugasActivity : AppCompatActivity() {
 
                 } else {
 
-                    taskAdapter
-                        .notifyItemChanged(
-                            position
-                        )
+                    pulihkanItem(tugas)
 
                     val error =
-                        response.errorBody()
-                            ?.string()
+                        response.errorBody()?.string()
                             ?: "Tidak ada detail error"
 
                     Toast.makeText(
@@ -261,12 +220,13 @@ class DaftarTugasActivity : AppCompatActivity() {
                     ).show()
                 }
 
+            } catch (e: CancellationException) {
+
+                throw e
+
             } catch (e: Exception) {
 
-                taskAdapter
-                    .notifyItemChanged(
-                        position
-                    )
+                pulihkanItem(tugas)
 
                 Toast.makeText(
                     this@DaftarTugasActivity,
@@ -276,12 +236,29 @@ class DaftarTugasActivity : AppCompatActivity() {
             }
         }
     }
+    // PULIHKAN ITEM
+    private fun pulihkanItem(
+        tugas: TugasModel
+    ) {
 
+        val position =
+            taskAdapter.tasks.indexOfFirst {
+                it.id == tugas.id
+            }
+
+        if (position >= 0) {
+
+            taskAdapter.notifyItemChanged(position)
+        }
+    }
+
+    // REFRESH DATA
     override fun onResume() {
 
         super.onResume()
 
         if (::taskAdapter.isInitialized) {
+
             tampilkanTugas()
         }
     }

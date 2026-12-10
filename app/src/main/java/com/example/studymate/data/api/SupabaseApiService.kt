@@ -60,6 +60,18 @@ interface SupabaseApiService {
 
 
     // =========================
+    // READ DETAIL TUGAS
+    // =========================
+
+    @GET("rest/v1/tugas")
+    suspend fun getTugasById(
+        @Header("apikey") apiKey: String,
+        @Query("id") id: String,
+        @Query("select") select: String = "*"
+    ): Response<List<TugasModel>>
+
+
+    // =========================
     // UPDATE TUGAS
     // =========================
 
