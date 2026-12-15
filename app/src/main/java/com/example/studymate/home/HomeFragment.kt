@@ -9,9 +9,13 @@ import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
+import com.example.studymate.DeadlineTerdekatActivity
+import com.example.studymate.KalenderTugasActivity
+import com.example.studymate.PencarianTugasActivity
 import com.example.studymate.ReminderDeadlineActivity
 import com.example.studymate.R
 import com.example.studymate.TambahTugasActivity
+import com.google.android.material.card.MaterialCardView
 
 class HomeFragment : Fragment() {
 
@@ -33,10 +37,7 @@ class HomeFragment : Fragment() {
         savedInstanceState: Bundle?
     ) {
 
-        super.onViewCreated(
-            view,
-            savedInstanceState
-        )
+        super.onViewCreated(view, savedInstanceState)
 
         val toolbar =
             view.findViewById<Toolbar>(
@@ -49,12 +50,9 @@ class HomeFragment : Fragment() {
         (requireActivity() as AppCompatActivity)
             .supportActionBar?.apply {
 
-                title =
-                    "Home Dashboard"
+                title = "Home Dashboard"
 
-                setDisplayHomeAsUpEnabled(
-                    false
-                )
+                setDisplayHomeAsUpEnabled(false)
             }
 
         val btnTambahTugas =
@@ -66,26 +64,80 @@ class HomeFragment : Fragment() {
             view.findViewById<Button>(
                 R.id.btnPengingatDeadline
             )
+
+        val btnKalenderTugas =
+            view.findViewById<Button>(
+                R.id.btnKalenderTugas
+            )
+
+        val btnPencarianTugas =
+            view.findViewById<Button>(
+                R.id.btnPencarianTugas
+            )
+
+        val cardDeadlineTerdekat =
+            view.findViewById<MaterialCardView>(
+                R.id.cardDeadlineTerdekat
+            )
+
+        // TAMBAH TUGAS
+
         btnTambahTugas.setOnClickListener {
 
-            val intent =
+            startActivity(
                 Intent(
                     requireContext(),
                     TambahTugasActivity::class.java
                 )
-
-            startActivity(intent)
+            )
         }
+
+        // PENGINGAT DEADLINE
 
         btnPengingatDeadline.setOnClickListener {
 
-            val intent =
+            startActivity(
                 Intent(
                     requireContext(),
                     ReminderDeadlineActivity::class.java
                 )
+            )
+        }
 
-            startActivity(intent)
+        // KALENDER TUGAS
+
+        btnKalenderTugas.setOnClickListener {
+
+            startActivity(
+                Intent(
+                    requireContext(),
+                    KalenderTugasActivity::class.java
+                )
+            )
+        }
+
+        // PENCARIAN TUGAS
+
+        btnPencarianTugas.setOnClickListener {
+
+            startActivity(
+                Intent(
+                    requireContext(),
+                    PencarianTugasActivity::class.java
+                )
+            )
+        }
+
+        // DEADLINE TERDEKAT - BARU
+
+        cardDeadlineTerdekat.setOnClickListener {
+
+            startActivity(
+                Intent(
+                    requireContext(),
+                    DeadlineTerdekatActivity::class.java
+                )
+            )
         }
     }
 }

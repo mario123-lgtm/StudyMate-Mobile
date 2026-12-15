@@ -53,6 +53,7 @@
                 android:textSize="14sp" />
 
             <!-- GRID RINGKASAN -->
+
             <GridLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -60,7 +61,8 @@
                 android:columnCount="2"
                 android:rowCount="2">
 
-                <!-- Tugas Hari Ini -->
+                <!-- TUGAS HARI INI -->
+
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="120dp"
@@ -95,8 +97,12 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Deadline Terdekat -->
+                <!-- DEADLINE TERDEKAT - HALAMAN 18 -->
+
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardDeadlineTerdekat"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:layout_width="0dp"
                     android:layout_height="120dp"
                     android:layout_margin="8dp"
@@ -130,7 +136,8 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Tugas Selesai -->
+                <!-- TUGAS SELESAI -->
+
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="120dp"
@@ -165,7 +172,8 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Belum Selesai -->
+                <!-- BELUM SELESAI -->
+
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="120dp"
@@ -202,6 +210,8 @@
 
             </GridLayout>
 
+            <!-- TOMBOL TAMBAH TUGAS -->
+
             <Button
                 android:id="@+id/btnTambahTugas"
                 android:layout_width="match_parent"
@@ -214,6 +224,8 @@
                 android:textSize="16sp"
                 android:textStyle="bold"
                 app:cornerRadius="14dp" />
+
+            <!-- TOMBOL PENGINGAT DEADLINE -->
 
             <Button
                 android:id="@+id/btnPengingatDeadline"
@@ -228,6 +240,38 @@
                 android:textStyle="bold"
                 app:cornerRadius="14dp" />
 
+            <!-- TOMBOL KALENDER TUGAS -->
+
+            <Button
+                android:id="@+id/btnKalenderTugas"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/studymate_primary"
+                android:text="📅 Kalender Tugas"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="14dp" />
+
+            <!-- TOMBOL PENCARIAN TUGAS -->
+
+            <Button
+                android:id="@+id/btnPencarianTugas"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/studymate_primary"
+                android:text="🔍 Pencarian Tugas"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="14dp" />
+
+            <!-- DAFTAR TUGAS HARI INI -->
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -237,7 +281,8 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <!-- Tugas 1 -->
+            <!-- TUGAS 1 -->
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -271,7 +316,8 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Tugas 2 -->
+            <!-- TUGAS 2 -->
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -305,7 +351,8 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Tugas 3 -->
+            <!-- TUGAS 3 -->
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

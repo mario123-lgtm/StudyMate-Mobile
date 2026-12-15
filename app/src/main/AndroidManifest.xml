@@ -85,12 +85,21 @@
             android:name=".QrCodeActivity"
             android:exported="false" />
 
-        <!-- HALAMAN 15 - DETAIL TUGAS -->
         <activity
             android:name=".DetailTugasActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".KalenderTugasActivity"
+            android:exported="false" />
 
+        <activity
+            android:name=".PencarianTugasActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".DeadlineTerdekatActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
