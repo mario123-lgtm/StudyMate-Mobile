@@ -14,7 +14,10 @@
         android:orientation="vertical"
         android:padding="28dp">
 
+        <!-- JUDUL HALAMAN DINAMIS -->
+
         <TextView
+            android:id="@+id/tvJudulHalamanTugas"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Tambah Tugas"
@@ -23,12 +26,15 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvDeskripsiHalamanTugas"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Masukkan informasi tugas kuliah"
             android:textColor="#777777"
             android:textSize="14sp" />
+
+        <!-- INPUT JUDUL TUGAS -->
 
         <EditText
             android:id="@+id/inputJudulTugas"
@@ -37,6 +43,8 @@
             android:layout_marginTop="30dp"
             android:hint="Judul Tugas"
             android:inputType="textCapSentences" />
+
+        <!-- DROPDOWN MATA KULIAH -->
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
@@ -52,6 +60,9 @@
                 android:inputType="none" />
 
         </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- INPUT DEADLINE -->
+
         <EditText
             android:id="@+id/inputDeadline"
             android:layout_width="match_parent"
@@ -60,6 +71,8 @@
             android:clickable="true"
             android:focusable="false"
             android:hint="Pilih Deadline" />
+
+        <!-- PRIORITAS TUGAS -->
 
         <TextView
             android:layout_width="match_parent"
@@ -95,6 +108,8 @@
                 android:text="Rendah" />
 
         </RadioGroup>
+
+        <!-- TOMBOL SIMPAN ATAU UPDATE -->
 
         <Button
             android:id="@+id/btnSimpanTugas"

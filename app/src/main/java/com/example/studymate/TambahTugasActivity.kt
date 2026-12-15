@@ -7,11 +7,13 @@ import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioGroup
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.studymate.data.api.SupabaseApiClient
 import com.example.studymate.data.model.TugasRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
@@ -22,16 +24,19 @@ class TambahTugasActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContentView(R.layout.activity_tambah_tugas)
+
+        val tvJudulHalaman =
+            findViewById<TextView>(R.id.tvJudulHalamanTugas)
+
+        val tvDeskripsiHalaman =
+            findViewById<TextView>(R.id.tvDeskripsiHalamanTugas)
 
         val inputJudul =
             findViewById<EditText>(R.id.inputJudulTugas)
 
         val inputMataKuliah =
-            findViewById<AutoCompleteTextView>(
-                R.id.inputMataKuliah
-            )
+            findViewById<AutoCompleteTextView>(R.id.inputMataKuliah)
 
         val inputDeadline =
             findViewById<EditText>(R.id.inputDeadline)
@@ -42,10 +47,7 @@ class TambahTugasActivity : AppCompatActivity() {
         val btnSimpan =
             findViewById<Button>(R.id.btnSimpanTugas)
 
-        // =========================
-        // DROPDOWN MATA KULIAH
-        // =========================
-
+        // Menampilkan pilihan mata kuliah
         val daftarMataKuliah = arrayOf(
             "Pemrograman Mobile",
             "Big Data",
@@ -57,12 +59,11 @@ class TambahTugasActivity : AppCompatActivity() {
             "Pengolahan Citra Digital"
         )
 
-        val adapterMataKuliah =
-            ArrayAdapter(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                daftarMataKuliah
-            )
+        val adapterMataKuliah = ArrayAdapter(
+            this,
+            android.R.layout.simple_dropdown_item_1line,
+            daftarMataKuliah
+        )
 
         inputMataKuliah.setAdapter(adapterMataKuliah)
 
@@ -70,30 +71,22 @@ class TambahTugasActivity : AppCompatActivity() {
             inputMataKuliah.showDropDown()
         }
 
-        // =========================
-        // DATE PICKER
-        // =========================
-
+        // Memilih tanggal deadline
         inputDeadline.setOnClickListener {
 
-            val calendar =
-                Calendar.getInstance()
+            val calendar = Calendar.getInstance()
 
             DatePickerDialog(
                 this,
                 { _, year, month, day ->
 
-                    // Format yang sesuai PostgreSQL/Supabase DATE:
-                    // YYYY-MM-DD
-
-                    val tanggal =
-                        String.format(
-                            Locale.US,
-                            "%04d-%02d-%02d",
-                            year,
-                            month + 1,
-                            day
-                        )
+                    val tanggal = String.format(
+                        Locale.US,
+                        "%04d-%02d-%02d",
+                        year,
+                        month + 1,
+                        day
+                    )
 
                     inputDeadline.setText(tanggal)
                 },
@@ -103,17 +96,14 @@ class TambahTugasActivity : AppCompatActivity() {
             ).show()
         }
 
-        // =========================
-        // CEK MODE EDIT
-        // =========================
-
-        tugasId =
-            intent.getLongExtra(
-                "id",
-                -1L
-            )
+        // Memeriksa mode tambah atau edit tugas
+        tugasId = intent.getLongExtra("id", -1L)
 
         if (tugasId != -1L) {
+
+            tvJudulHalaman.text = "Edit Tugas"
+            tvDeskripsiHalaman.text =
+                "Perbarui informasi tugas kuliah"
 
             val judul =
                 intent.getStringExtra("judul") ?: ""
@@ -128,74 +118,46 @@ class TambahTugasActivity : AppCompatActivity() {
                 intent.getStringExtra("prioritas") ?: ""
 
             inputJudul.setText(judul)
-
-            inputMataKuliah.setText(
-                mataKuliah,
-                false
-            )
-
+            inputMataKuliah.setText(mataKuliah, false)
             inputDeadline.setText(deadline)
 
             when (prioritas) {
-
-                "Tinggi" ->
-                    radioPrioritas.check(
-                        R.id.radioTinggi
-                    )
-
-                "Sedang" ->
-                    radioPrioritas.check(
-                        R.id.radioSedang
-                    )
-
-                "Rendah" ->
-                    radioPrioritas.check(
-                        R.id.radioRendah
-                    )
+                "Tinggi" -> radioPrioritas.check(R.id.radioTinggi)
+                "Sedang" -> radioPrioritas.check(R.id.radioSedang)
+                "Rendah" -> radioPrioritas.check(R.id.radioRendah)
             }
 
-            btnSimpan.text =
-                "Update Tugas"
-        }
+            btnSimpan.text = "Update Tugas"
 
-        // =========================
-        // SIMPAN / UPDATE
-        // =========================
+        } else {
+
+            tvJudulHalaman.text = "Tambah Tugas"
+            tvDeskripsiHalaman.text =
+                "Masukkan informasi tugas kuliah"
+
+            btnSimpan.text = "Simpan Tugas"
+        }
 
         btnSimpan.setOnClickListener {
 
-            val judul =
-                inputJudul.text.toString().trim()
+            val judul = inputJudul.text.toString().trim()
+            val mataKuliah = inputMataKuliah.text.toString().trim()
+            val deadline = inputDeadline.text.toString().trim()
 
-            val mataKuliah =
-                inputMataKuliah.text.toString().trim()
+            val prioritas = when (radioPrioritas.checkedRadioButtonId) {
+                R.id.radioTinggi -> "Tinggi"
+                R.id.radioSedang -> "Sedang"
+                R.id.radioRendah -> "Rendah"
+                else -> ""
+            }
 
-            val deadline =
-                inputDeadline.text.toString().trim()
-
-            val prioritas =
-                when (radioPrioritas.checkedRadioButtonId) {
-
-                    R.id.radioTinggi ->
-                        "Tinggi"
-
-                    R.id.radioSedang ->
-                        "Sedang"
-
-                    R.id.radioRendah ->
-                        "Rendah"
-
-                    else ->
-                        ""
-                }
-
+            // Memastikan seluruh data sudah diisi
             if (
                 judul.isEmpty() ||
                 mataKuliah.isEmpty() ||
                 deadline.isEmpty() ||
                 prioritas.isEmpty()
             ) {
-
                 Toast.makeText(
                     this,
                     "Lengkapi semua data tugas",
@@ -205,32 +167,36 @@ class TambahTugasActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val tugas =
-                TugasRequest(
-                    judul = judul,
-                    deadline = deadline,
-                    prioritas = prioritas,
-                    kategori = mataKuliah
-                )
+            val tugas = TugasRequest(
+                judul = judul,
+                deadline = deadline,
+                prioritas = prioritas,
+                kategori = mataKuliah
+            )
+
+            // Mencegah penyimpanan berulang
+            btnSimpan.isEnabled = false
+
+            btnSimpan.text = if (tugasId != -1L) {
+                "Memperbarui..."
+            } else {
+                "Menyimpan..."
+            }
 
             lifecycleScope.launch {
 
                 try {
 
-                    // =====================
-                    // UPDATE
-                    // =====================
-
                     if (tugasId != -1L) {
 
-                        val response =
-                            SupabaseApiClient
-                                .apiService
-                                .updateTugas(
-                                    SupabaseApiClient.API_KEY,
-                                    "eq.$tugasId",
-                                    tugas
-                                )
+                        // Memperbarui data tugas
+                        val response = SupabaseApiClient
+                            .apiService
+                            .updateTugas(
+                                SupabaseApiClient.API_KEY,
+                                "eq.$tugasId",
+                                tugas
+                            )
 
                         if (response.isSuccessful) {
 
@@ -244,10 +210,8 @@ class TambahTugasActivity : AppCompatActivity() {
 
                         } else {
 
-                            val error =
-                                response.errorBody()
-                                    ?.string()
-                                    ?: "Tidak ada detail error"
+                            val error = response.errorBody()?.string()
+                                ?: "Tidak ada detail error"
 
                             Toast.makeText(
                                 this@TambahTugasActivity,
@@ -258,17 +222,13 @@ class TambahTugasActivity : AppCompatActivity() {
 
                     } else {
 
-                        // =====================
-                        // CREATE
-                        // =====================
-
-                        val response =
-                            SupabaseApiClient
-                                .apiService
-                                .tambahTugas(
-                                    SupabaseApiClient.API_KEY,
-                                    tugas
-                                )
+                        // Menambahkan tugas baru
+                        val response = SupabaseApiClient
+                            .apiService
+                            .tambahTugas(
+                                SupabaseApiClient.API_KEY,
+                                tugas
+                            )
 
                         if (response.isSuccessful) {
 
@@ -282,9 +242,8 @@ class TambahTugasActivity : AppCompatActivity() {
 
                         } else {
 
-                            val error =
-                                response.errorBody()?.string()
-                                    ?: "Tidak ada detail error"
+                            val error = response.errorBody()?.string()
+                                ?: "Tidak ada detail error"
 
                             android.app.AlertDialog.Builder(
                                 this@TambahTugasActivity
@@ -298,6 +257,9 @@ class TambahTugasActivity : AppCompatActivity() {
                         }
                     }
 
+                } catch (e: CancellationException) {
+                    throw e
+
                 } catch (e: Exception) {
 
                     Toast.makeText(
@@ -305,6 +267,16 @@ class TambahTugasActivity : AppCompatActivity() {
                         "Terjadi kesalahan: ${e.message}",
                         Toast.LENGTH_LONG
                     ).show()
+
+                } finally {
+
+                    btnSimpan.isEnabled = true
+
+                    btnSimpan.text = if (tugasId != -1L) {
+                        "Update Tugas"
+                    } else {
+                        "Simpan Tugas"
+                    }
                 }
             }
         }

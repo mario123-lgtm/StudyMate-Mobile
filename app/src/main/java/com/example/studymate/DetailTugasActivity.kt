@@ -22,9 +22,11 @@ class DetailTugasActivity : AppCompatActivity() {
     private var tugasId = -1L
     private var tugas: TugasModel? = null
     private var loadJob: Job? = null
+    private var sedangUpdate = false
 
     private lateinit var btnEdit: Button
     private lateinit var btnMuatUlang: Button
+    private lateinit var btnTandaiSelesai: Button
     private lateinit var tvInfo: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,13 +36,18 @@ class DetailTugasActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.detailRoot)
         ) { view, insets ->
+
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()
             )
+
             view.setPadding(
-                bars.left, bars.top,
-                bars.right, bars.bottom
+                bars.left,
+                bars.top,
+                bars.right,
+                bars.bottom
             )
+
             insets
         }
 
@@ -59,9 +66,11 @@ class DetailTugasActivity : AppCompatActivity() {
 
         btnEdit = findViewById(R.id.btnEditDetail)
         btnMuatUlang = findViewById(R.id.btnMuatUlangDetail)
+        btnTandaiSelesai = findViewById(R.id.btnTandaiSelesai)
         tvInfo = findViewById(R.id.tvInfoDetail)
 
         btnEdit.isEnabled = false
+        btnTandaiSelesai.isEnabled = false
 
         findViewById<Button>(
             R.id.btnKembaliDetail
@@ -73,6 +82,7 @@ class DetailTugasActivity : AppCompatActivity() {
             muatTugas()
         }
 
+        // Membuka halaman edit tugas
         btnEdit.setOnClickListener {
 
             val data = tugas ?: return@setOnClickListener
@@ -90,22 +100,37 @@ class DetailTugasActivity : AppCompatActivity() {
 
             startActivity(intent)
         }
+
+        // Mengubah status tugas
+        btnTandaiSelesai.setOnClickListener {
+            ubahStatusTugas()
+        }
     }
 
     override fun onResume() {
         super.onResume()
 
-        if (::btnEdit.isInitialized) {
+        if (::btnEdit.isInitialized && !sedangUpdate) {
             muatTugas()
         }
     }
 
+    // Mengambil detail tugas dari Supabase
     private fun muatTugas() {
+
+        if (sedangUpdate) return
 
         loadJob?.cancel()
 
+        tugas = null
+
         btnEdit.isEnabled = false
         btnMuatUlang.isEnabled = false
+        btnTandaiSelesai.isEnabled = false
+
+        findViewById<View>(
+            R.id.cardDetailTugas
+        ).visibility = View.GONE
 
         tvInfo.visibility = View.VISIBLE
         tvInfo.text = "Memuat detail tugas..."
@@ -114,8 +139,9 @@ class DetailTugasActivity : AppCompatActivity() {
 
             try {
 
-                val response =
-                    SupabaseApiClient.apiService.getTugasById(
+                val response = SupabaseApiClient
+                    .apiService
+                    .getTugasById(
                         SupabaseApiClient.API_KEY,
                         "eq.$tugasId"
                     )
@@ -130,15 +156,7 @@ class DetailTugasActivity : AppCompatActivity() {
                 val data = response.body()?.firstOrNull()
 
                 if (data == null) {
-
-                    tugas = null
-
                     tvInfo.text = "Tugas tidak ditemukan."
-
-                    findViewById<View>(
-                        R.id.cardDetailTugas
-                    ).visibility = View.GONE
-
                     return@launch
                 }
 
@@ -147,7 +165,6 @@ class DetailTugasActivity : AppCompatActivity() {
                 tampilkan(data)
 
                 tvInfo.visibility = View.GONE
-                btnEdit.isEnabled = true
 
             } catch (e: CancellationException) {
 
@@ -160,11 +177,12 @@ class DetailTugasActivity : AppCompatActivity() {
 
             } finally {
 
-                btnMuatUlang.isEnabled = true
+                aturTombol()
             }
         }
     }
 
+    // Menampilkan informasi tugas
     private fun tampilkan(data: TugasModel) {
 
         findViewById<View>(
@@ -191,13 +209,146 @@ class DetailTugasActivity : AppCompatActivity() {
             R.id.tvDetailStatus
         ).text = data.status?.takeIf {
             it.isNotBlank()
-        } ?: "Belum tercatat"
+        } ?: "Belum Selesai"
 
         findViewById<TextView>(
             R.id.tvDetailCatatan
         ).text = data.catatan?.takeIf {
             it.isNotBlank()
         } ?: "Tidak ada catatan"
+
+        tampilkanTombolStatus(data)
+    }
+
+    // Menyesuaikan tombol berdasarkan status tugas
+    private fun tampilkanTombolStatus(data: TugasModel) {
+
+        val selesai = data.status?.trim().equals(
+            "Selesai",
+            ignoreCase = true
+        )
+
+        btnTandaiSelesai.text = if (selesai) {
+            "Tandai Belum Selesai"
+        } else {
+            "Tandai Selesai"
+        }
+    }
+
+    // Menyimpan perubahan status ke Supabase
+    private fun ubahStatusTugas() {
+
+        val data = tugas ?: return
+
+        if (sedangUpdate) return
+
+        val statusBaru = if (
+            data.status?.trim().equals(
+                "Selesai",
+                ignoreCase = true
+            )
+        ) {
+            "Belum Selesai"
+        } else {
+            "Selesai"
+        }
+
+        sedangUpdate = true
+
+        btnTandaiSelesai.isEnabled = false
+        btnEdit.isEnabled = false
+        btnMuatUlang.isEnabled = false
+
+        btnTandaiSelesai.text = "Memperbarui..."
+
+        lifecycleScope.launch {
+
+            try {
+
+                val response = SupabaseApiClient
+                    .apiService
+                    .updateStatusTugas(
+                        SupabaseApiClient.API_KEY,
+                        "eq.$tugasId",
+                        mapOf("status" to statusBaru)
+                    )
+
+                if (response.isSuccessful) {
+
+                    val dataBaru =
+                        response.body()?.firstOrNull()
+
+                    if (
+                        dataBaru != null &&
+                        dataBaru.id == tugasId &&
+                        dataBaru.status == statusBaru
+                    ) {
+
+                        tugas = dataBaru
+
+                        tampilkan(dataBaru)
+
+                        Toast.makeText(
+                            this@DetailTugasActivity,
+                            "Status tugas berhasil diperbarui",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                    } else {
+
+                        Toast.makeText(
+                            this@DetailTugasActivity,
+                            "Perubahan status belum terkonfirmasi",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+
+                } else {
+
+                    val error = response.errorBody()?.string()
+                        ?: "Tidak ada detail error"
+
+                    Toast.makeText(
+                        this@DetailTugasActivity,
+                        "Gagal mengubah status: $error",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                Toast.makeText(
+                    this@DetailTugasActivity,
+                    "Terjadi kesalahan: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+
+            } finally {
+
+                sedangUpdate = false
+
+                tugas?.let {
+                    tampilkanTombolStatus(it)
+                }
+
+                aturTombol()
+            }
+        }
+    }
+
+    private fun aturTombol() {
+
+        btnEdit.isEnabled =
+            tugas != null && !sedangUpdate
+
+        btnTandaiSelesai.isEnabled =
+            tugas != null && !sedangUpdate
+
+        btnMuatUlang.isEnabled = !sedangUpdate
     }
 
     companion object {

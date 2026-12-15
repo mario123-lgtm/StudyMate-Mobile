@@ -1,3 +1,4 @@
+
 package com.example.studymate.data.api
 
 import com.example.studymate.data.model.ReminderDeadlineModel
@@ -17,10 +18,7 @@ import retrofit2.http.Query
 
 interface SupabaseApiService {
 
-    // =========================
-    // REGISTER USER
-    // =========================
-
+    // Mendaftarkan pengguna baru
     @Headers(
         "Content-Type: application/json",
         "Prefer: return=minimal"
@@ -31,11 +29,7 @@ interface SupabaseApiService {
         @Body user: UserModel
     ): Response<Unit>
 
-
-    // =========================
-    // CREATE TUGAS
-    // =========================
-
+    // Menambahkan tugas baru
     @Headers(
         "Content-Type: application/json",
         "Prefer: return=minimal"
@@ -46,11 +40,7 @@ interface SupabaseApiService {
         @Body tugas: TugasRequest
     ): Response<Unit>
 
-
-    // =========================
-    // READ TUGAS
-    // =========================
-
+    // Mengambil seluruh data tugas
     @GET("rest/v1/tugas")
     suspend fun getTugas(
         @Header("apikey") apiKey: String,
@@ -58,11 +48,7 @@ interface SupabaseApiService {
         @Query("order") order: String = "created_at.desc"
     ): Response<List<TugasModel>>
 
-
-    // =========================
-    // READ DETAIL TUGAS
-    // =========================
-
+    // Mengambil detail berdasarkan ID tugas
     @GET("rest/v1/tugas")
     suspend fun getTugasById(
         @Header("apikey") apiKey: String,
@@ -70,11 +56,7 @@ interface SupabaseApiService {
         @Query("select") select: String = "*"
     ): Response<List<TugasModel>>
 
-
-    // =========================
-    // UPDATE TUGAS
-    // =========================
-
+    // Memperbarui informasi tugas
     @Headers(
         "Content-Type: application/json",
         "Prefer: return=minimal"
@@ -86,22 +68,26 @@ interface SupabaseApiService {
         @Body tugas: TugasRequest
     ): Response<Unit>
 
+    // Memperbarui status penyelesaian tugas
+    @Headers(
+        "Content-Type: application/json",
+        "Prefer: return=representation"
+    )
+    @PATCH("rest/v1/tugas")
+    suspend fun updateStatusTugas(
+        @Header("apikey") apiKey: String,
+        @Query("id") id: String,
+        @Body status: Map<String, String>
+    ): Response<List<TugasModel>>
 
-    // =========================
-    // DELETE TUGAS
-    // =========================
-
+    // Menghapus tugas
     @DELETE("rest/v1/tugas")
     suspend fun hapusTugas(
         @Header("apikey") apiKey: String,
         @Query("id") id: String
     ): Response<Unit>
 
-
-    // =========================
-    // CREATE REMINDER
-    // =========================
-
+    // Menambahkan pengingat deadline
     @Headers(
         "Content-Type: application/json",
         "Prefer: return=minimal"
@@ -112,11 +98,7 @@ interface SupabaseApiService {
         @Body reminder: ReminderDeadlineRequest
     ): Response<Unit>
 
-
-    // =========================
-    // READ REMINDER
-    // =========================
-
+    // Mengambil seluruh data pengingat
     @GET("rest/v1/reminder_deadline")
     suspend fun getReminder(
         @Header("apikey") apiKey: String,
@@ -124,11 +106,7 @@ interface SupabaseApiService {
         @Query("order") order: String = "created_at.desc"
     ): Response<List<ReminderDeadlineModel>>
 
-
-    // =========================
-    // UPDATE REMINDER
-    // =========================
-
+    // Memperbarui pengingat deadline
     @Headers(
         "Content-Type: application/json",
         "Prefer: return=minimal"
@@ -140,11 +118,7 @@ interface SupabaseApiService {
         @Body reminder: ReminderDeadlineRequest
     ): Response<Unit>
 
-
-    // =========================
-    // DELETE REMINDER
-    // =========================
-
+    // Menghapus pengingat deadline
     @DELETE("rest/v1/reminder_deadline")
     suspend fun hapusReminder(
         @Header("apikey") apiKey: String,

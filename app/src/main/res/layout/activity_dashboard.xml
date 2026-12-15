@@ -79,9 +79,10 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvJumlahHariIni"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="3"
+                            android:text="—"
                             android:textColor="@color/studymate_primary"
                             android:textSize="30sp"
                             android:textStyle="bold" />
@@ -97,7 +98,7 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- DEADLINE TERDEKAT - HALAMAN 18 -->
+                <!-- DEADLINE TERDEKAT -->
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardDeadlineTerdekat"
@@ -118,9 +119,10 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvJumlahDeadline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="5"
+                            android:text="—"
                             android:textColor="@color/studymate_error"
                             android:textSize="30sp"
                             android:textStyle="bold" />
@@ -154,9 +156,10 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvJumlahSelesai"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="7"
+                            android:text="—"
                             android:textColor="@color/studymate_success"
                             android:textSize="30sp"
                             android:textStyle="bold" />
@@ -190,9 +193,10 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvJumlahBelumSelesai"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="2"
+                            android:text="—"
                             android:textColor="#8B5CF6"
                             android:textSize="30sp"
                             android:textStyle="bold" />
@@ -210,7 +214,7 @@
 
             </GridLayout>
 
-            <!-- TOMBOL TAMBAH TUGAS -->
+            <!-- TAMBAH TUGAS -->
 
             <Button
                 android:id="@+id/btnTambahTugas"
@@ -225,7 +229,7 @@
                 android:textStyle="bold"
                 app:cornerRadius="14dp" />
 
-            <!-- TOMBOL PENGINGAT DEADLINE -->
+            <!-- PENGINGAT DEADLINE -->
 
             <Button
                 android:id="@+id/btnPengingatDeadline"
@@ -240,7 +244,7 @@
                 android:textStyle="bold"
                 app:cornerRadius="14dp" />
 
-            <!-- TOMBOL KALENDER TUGAS -->
+            <!-- KALENDER TUGAS -->
 
             <Button
                 android:id="@+id/btnKalenderTugas"
@@ -255,7 +259,7 @@
                 android:textStyle="bold"
                 app:cornerRadius="14dp" />
 
-            <!-- TOMBOL PENCARIAN TUGAS -->
+            <!-- PENCARIAN TUGAS -->
 
             <Button
                 android:id="@+id/btnPencarianTugas"
@@ -281,111 +285,26 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <!-- TUGAS 1 -->
-
-            <com.google.android.material.card.MaterialCardView
+            <TextView
+                android:id="@+id/tvInfoHome"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="2dp">
+                android:layout_marginTop="6dp"
+                android:text="Memuat data tugas..."
+                android:textColor="#666666"
+                android:textSize="14sp" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+            <!-- DATA TUGAS SUPABASE -->
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Tugas Praktikum Mobile"
-                        android:textColor="@color/studymate_navy"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Pemrograman Mobile"
-                        android:textColor="#777777"
-                        android:textSize="13sp" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- TUGAS 2 -->
-
-            <com.google.android.material.card.MaterialCardView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerHomeTugas"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Analisis Data"
-                        android:textColor="@color/studymate_navy"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Big Data"
-                        android:textColor="#777777"
-                        android:textSize="13sp" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- TUGAS 3 -->
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="30dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Latihan Soal"
-                        android:textColor="@color/studymate_navy"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Statistika"
-                        android:textColor="#777777"
-                        android:textSize="13sp" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
+                android:layout_marginBottom="24dp"
+                android:nestedScrollingEnabled="false"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp" />
 
         </LinearLayout>
 
