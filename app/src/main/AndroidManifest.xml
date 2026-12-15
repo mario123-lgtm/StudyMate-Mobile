@@ -100,6 +100,9 @@
         <activity
             android:name=".DeadlineTerdekatActivity"
             android:exported="false" />
+        <activity
+            android:name=".TentangAplikasiActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
